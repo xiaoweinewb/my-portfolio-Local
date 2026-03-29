@@ -217,12 +217,37 @@ function renderHero(siteData) {
 }
 
 // ==================== Render Functions ====================
-function renderPhotos(photos) {
-    const container = document.getElementById('photoGrid');
+function renderCollections(collections) {
+    const container = document.getElementById('collectionGrid');
     if (!container) return;
 
-    container.innerHTML = photos.map((photo, index) => `
-        <div class="photo-card fade-in" data-src="${photo.src}" data-index="${index}">
+    container.innerHTML = collections.map((col, index) => `
+        <div class="collection-card fade-in" data-index="${index}">
+            <div class="collection-cover">
+                <img src="${col.cover}" alt="${col.collection}">
+                <div class="collection-overlay">
+                    <span class="collection-count">${col.photos.length} 张</span>
+                </div>
+            </div>
+            <h3 class="collection-title">${col.collection}</h3>
+        </div>
+    `).join('');
+
+    observeFadeElements(container.querySelectorAll('.collection-card'));
+}
+
+function openCollection(index) {
+    const collections = photoCollections;
+    if (!collections || !collections[index]) return;
+
+    const col = collections[index];
+    document.getElementById('collectionGrid').style.display = 'none';
+    document.getElementById('photoView').style.display = 'block';
+    document.getElementById('photoViewTitle').textContent = col.collection;
+
+    const container = document.getElementById('photoGrid');
+    container.innerHTML = col.photos.map((photo, i) => `
+        <div class="photo-card fade-in" data-src="${photo.src}" data-index="${i}">
             <div class="photo-wrapper">
                 <img src="${photo.thumb || photo.src}" alt="${photo.title}">
                 <div class="photo-overlay">
@@ -233,8 +258,20 @@ function renderPhotos(photos) {
         </div>
     `).join('');
 
-    // Add fade-in observer to new elements
+    photoSources.length = 0;
+    col.photos.forEach(p => photoSources.push(p.src));
+
     observeFadeElements(container.querySelectorAll('.photo-card'));
+}
+
+function closeCollection() {
+    document.getElementById('photoView').style.display = 'none';
+    document.getElementById('collectionGrid').style.display = 'grid';
+    document.getElementById('photoGrid').innerHTML = '';
+}
+
+function renderPhotos(collections) {
+    // Photos are now rendered as part of collections
 }
 
 function renderVideos(videos) {
@@ -339,6 +376,7 @@ let currentPhotoIndex = 0;
 let currentTrackIndex = -1;
 let isPlaying = false;
 const photoSources = [];
+let photoCollections = [];
 
 // ==================== DOM Elements ====================
 const navbar = document.querySelector('.navbar');
@@ -363,12 +401,6 @@ const writingModal = document.getElementById('writingModal');
 const writingModalTitle = document.getElementById('writingModalTitle');
 const writingModalArticle = document.getElementById('writingModalArticle');
 const writingModalClose = document.querySelector('.writing-modal-close');
-
-// Social Modal
-const socialModal = document.getElementById('socialModal');
-const socialModalTitle = document.getElementById('socialModalTitle');
-const socialModalQRCode = document.getElementById('socialModalQRCode');
-const socialModalClose = document.querySelector('.social-modal-close');
 
 // Audio Player
 const audioElement = document.getElementById('audioElement');
@@ -471,6 +503,23 @@ function initLightboxHandlers() {
         if (e.key === 'ArrowLeft') lightboxPrev.click();
         if (e.key === 'ArrowRight') lightboxNext.click();
     });
+}
+
+// ==================== Collection Handlers ====================
+function initCollectionHandlers() {
+    const collectionGrid = document.getElementById('collectionGrid');
+    const photoView = document.getElementById('photoView');
+    const backBtn = document.getElementById('backToCollections');
+
+    collectionGrid.addEventListener('click', (e) => {
+        const card = e.target.closest('.collection-card');
+        if (card) {
+            const index = parseInt(card.dataset.index);
+            openCollection(index);
+        }
+    });
+
+    backBtn.addEventListener('click', closeCollection);
 }
 
 // ==================== Video Modal ====================
@@ -703,43 +752,6 @@ function initWritingHandlers() {
     });
 }
 
-// ==================== Social Modal ====================
-function openSocialModal(title, qrcode) {
-    socialModalTitle.textContent = title;
-    socialModalQRCode.src = qrcode;
-    socialModalQRCode.alt = title + '二维码';
-    socialModal.classList.add('active');
-    document.body.style.overflow = 'hidden';
-}
-
-function closeSocialModal() {
-    socialModal.classList.remove('active');
-    document.body.style.overflow = '';
-}
-
-function initSocialHandlers() {
-    document.addEventListener('click', (e) => {
-        const link = e.target.closest('.social-link');
-        if (link && link.dataset.qrcode) {
-            e.preventDefault();
-            openSocialModal(link.dataset.name, link.dataset.qrcode);
-        }
-    });
-
-    socialModalClose.addEventListener('click', closeSocialModal);
-
-    const backdrop = socialModal.querySelector('.social-modal-backdrop');
-    if (backdrop) {
-        backdrop.addEventListener('click', closeSocialModal);
-    }
-
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && socialModal.classList.contains('active')) {
-            closeSocialModal();
-        }
-    });
-}
-
 // ==================== Initialize ====================
 async function init() {
     // Load all data from JSON
@@ -755,15 +767,11 @@ async function init() {
     renderHero(site);
 
     // Render content
-    renderPhotos(photos);
+    photoCollections = photos;
+    renderCollections(photos);
     renderVideos(videos);
     renderMusic(music);
     renderWritings(writings);
-
-    // Populate photoSources for lightbox navigation
-    photos.forEach(photo => {
-        photoSources.push(photo.src);
-    });
 
     // Populate tracks for music player
     music.forEach(track => {
@@ -777,10 +785,10 @@ async function init() {
 
     // Initialize all handlers
     initLightboxHandlers();
+    initCollectionHandlers();
     initVideoHandlers();
     initMusicHandlers();
     initWritingHandlers();
-    initSocialHandlers();
 
     // Start starfield animation
     createStarfield();
