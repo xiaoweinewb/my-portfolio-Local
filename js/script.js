@@ -524,7 +524,7 @@ function initCollectionHandlers() {
 
 // ==================== Video Modal ====================
 function openVideoModal(bvid) {
-    const embedUrl = `https://player.bilibili.com/player.html?bvid=${bvid}&autoplay=0&danmaku=0`;
+    const embedUrl = `https://player.bilibili.com/player.html?bvid=${bvid}&autoplay=0&danmaku=0&highQuality=1`;
     bilibiliIframe.src = embedUrl;
     videoModal.classList.add('active');
     document.body.style.overflow = 'hidden';
