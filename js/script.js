@@ -194,56 +194,26 @@ function renderHero(siteData) {
     if (!container || !siteData.hero) return;
 
     const hero = siteData.hero;
+    const sectionLinks = {
+        '摄影': '#photos',
+        '视频': '#videos',
+        '音乐': '#music',
+        '文字': '#writings'
+    };
+    const tagsHtml = (hero.tags || []).map(tag => {
+        const link = sectionLinks[tag] || '#';
+        return `<a href="${link}" class="hero-tag">${tag}</a>`;
+    }).join('');
+
     container.innerHTML = `
         <p class="hero-subtitle">${hero.subtitle}</p>
         <h1 class="hero-title">${hero.title}</h1>
         <p class="hero-description">${hero.description}</p>
+        <div class="hero-tags">${tagsHtml}</div>
         <div class="hero-cta">
             <a href="${hero.ctaPrimary.link}" class="btn btn-primary">${hero.ctaPrimary.text}</a>
-            <a href="${hero.ctaSecondary.link}" class="btn btn-secondary">${hero.ctaSecondary.text}</a>
         </div>
     `;
-}
-
-// ==================== About Section ====================
-function renderAbout(siteData) {
-    if (!siteData.about) return;
-
-    const about = siteData.about;
-
-    // Render gallery
-    const galleryContainer = document.getElementById('galleryContainer');
-    if (galleryContainer) {
-        galleryContainer.innerHTML = about.gallery.map((img, index) => `
-            <img src="${img.src}" alt="${img.alt}" class="gallery-photo ${index === 0 ? 'active' : ''}">
-        `).join('');
-    }
-
-    // Render about content
-    const aboutContent = document.getElementById('aboutContent');
-    if (aboutContent) {
-        const socialIcons = {
-            wechat: `<path d="M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 0 1 .213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 0 0 .167-.054l1.903-1.114a.864.864 0 0 1 .717-.098 10.16 10.16 0 0 0 2.837.403c.276 0 .543-.027.811-.05-.857-2.578.157-4.972 1.932-6.446 1.703-1.415 3.882-1.98 5.853-1.838-.576-3.583-4.196-6.348-8.596-6.348zM5.785 5.991c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178A1.17 1.17 0 0 1 4.623 7.17c0-.651.52-1.18 1.162-1.18zm5.813 0c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178 1.17 1.17 0 0 1-1.162-1.178c0-.651.52-1.18 1.162-1.18zm5.34 2.867c-1.797-.052-3.746.512-5.28 1.786-1.72 1.428-2.687 3.72-1.78 6.22.942 2.453 3.666 4.229 6.884 4.229.826 0 1.622-.12 2.361-.336a.722.722 0 0 1 .598.082l1.584.926a.272.272 0 0 0 .14.047c.134 0 .24-.111.24-.247 0-.06-.023-.12-.038-.177l-.327-1.233a.582.582 0 0 1-.023-.156.49.49 0 0 1 .201-.398C23.024 18.48 24 16.82 24 14.98c0-3.21-2.931-5.837-6.656-6.088V8.89c-.135-.01-.27-.027-.407-.03zm-2.53 3.274c.535 0 .969.44.969.982a.976.976 0 0 1-.969.983.976.976 0 0 1-.969-.983c0-.542.434-.982.969-.982zm4.844 0c.535 0 .969.44.969.982a.976.976 0 0 1-.969.983.976.976 0 0 1-.969-.983c0-.542.434-.982.969-.982z"/>`,
-            douyin: `<path d="M12.53.02C13.84 0 15.14.01 16.44 0c.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/>`
-        };
-
-        const socialLinksHtml = about.socialLinks.map(link => `
-            <a href="${link.url}" class="social-link" title="${link.title}" data-qrcode="${link.qrcode || ''}" data-name="${link.title}">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                    ${socialIcons[link.icon] || ''}
-                </svg>
-            </a>
-        `).join('');
-
-        aboutContent.innerHTML = `
-            <div class="section-header">
-                <span class="section-tag">About</span>
-                <h2 class="section-title">关于我</h2>
-            </div>
-            ${about.text.map(t => `<p class="about-text">${t}</p>`).join('')}
-            <div class="about-links">${socialLinksHtml}</div>
-        `;
-    }
 }
 
 // ==================== Render Functions ====================
@@ -656,57 +626,6 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     });
 });
 
-// ==================== Photo Gallery (About Section) ====================
-function initPhotoGallery() {
-    const gallery = document.getElementById('photoGallery');
-    if (!gallery) return;
-
-    const photos = gallery.querySelectorAll('.gallery-photo');
-    const container = gallery.querySelector('.gallery-container');
-    let currentIndex = 0;
-    let isHovering = false;
-
-    photos.forEach((photo, index) => {
-        if (index === 0) {
-            photo.classList.add('active');
-        }
-    });
-
-    container.addEventListener('mousemove', (e) => {
-        if (!isHovering) return;
-
-        const rect = container.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const percentage = x / rect.width;
-
-        let newIndex = Math.floor(percentage * 4);
-        newIndex = Math.max(0, Math.min(3, newIndex));
-
-        if (newIndex !== currentIndex) {
-            photos[currentIndex].classList.remove('active');
-            photos[newIndex].classList.add('active');
-            currentIndex = newIndex;
-        }
-    });
-
-    container.addEventListener('mouseenter', () => {
-        isHovering = true;
-    });
-
-    container.addEventListener('mouseleave', () => {
-        isHovering = false;
-        photos[currentIndex].classList.remove('active');
-        currentIndex = 0;
-        photos[0].classList.add('active');
-    });
-
-    container.addEventListener('click', () => {
-        photos[currentIndex].classList.remove('active');
-        currentIndex = (currentIndex + 1) % photos.length;
-        photos[currentIndex].classList.add('active');
-    });
-}
-
 // ==================== Writing Modal ====================
 async function openWritingModal(index) {
     const writing = writingsData[index];
@@ -832,9 +751,8 @@ async function init() {
         loadData('writings')
     ]);
 
-    // Render site-wide content (Hero and About)
+    // Render site-wide content
     renderHero(site);
-    renderAbout(site);
 
     // Render content
     renderPhotos(photos);
@@ -866,9 +784,6 @@ async function init() {
 
     // Start starfield animation
     createStarfield();
-
-    // Initialize photo gallery (About section)
-    initPhotoGallery();
 
     // Mark body as loaded
     document.body.classList.add('loaded');
