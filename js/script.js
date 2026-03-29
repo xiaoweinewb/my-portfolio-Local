@@ -279,7 +279,7 @@ function renderVideos(videos) {
     if (!container) return;
 
     container.innerHTML = videos.map((video, index) => `
-        <div class="video-card fade-in" data-video="${video.video}" data-index="${index}">
+        <div class="video-card fade-in" data-bvid="${video.bvid}" data-index="${index}">
             <div class="video-thumbnail">
                 <img src="${video.poster}" alt="${video.title}">
                 <div class="play-button">
@@ -393,7 +393,7 @@ const lightboxNext = document.querySelector('.lightbox-next');
 
 // Video Modal
 const videoModal = document.getElementById('videoModal');
-const modalVideo = document.getElementById('modalVideo');
+const bilibiliIframe = document.getElementById('bilibiliIframe');
 const modalClose = document.querySelector('.modal-close');
 
 // Writing Modal
@@ -523,17 +523,16 @@ function initCollectionHandlers() {
 }
 
 // ==================== Video Modal ====================
-function openVideoModal(src) {
-    modalVideo.src = src;
+function openVideoModal(bvid) {
+    const embedUrl = `https://player.bilibili.com/player.html?bvid=${bvid}&autoplay=0&danmaku=0`;
+    bilibiliIframe.src = embedUrl;
     videoModal.classList.add('active');
     document.body.style.overflow = 'hidden';
-    modalVideo.play();
 }
 
 function closeVideoModal() {
     videoModal.classList.remove('active');
-    modalVideo.pause();
-    modalVideo.src = '';
+    bilibiliIframe.src = '';
     document.body.style.overflow = '';
 }
 
@@ -541,7 +540,7 @@ function initVideoHandlers() {
     document.addEventListener('click', (e) => {
         const card = e.target.closest('.video-card');
         if (card) {
-            openVideoModal(card.dataset.video);
+            openVideoModal(card.dataset.bvid);
         }
     });
 

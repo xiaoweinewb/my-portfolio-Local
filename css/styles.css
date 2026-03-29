@@ -1036,7 +1036,7 @@ button {
 .modal {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.9);
+    background: rgba(0, 0, 0, 0.95);
     z-index: 2000;
     display: flex;
     align-items: center;
@@ -1044,6 +1044,7 @@ button {
     opacity: 0;
     visibility: hidden;
     transition: var(--transition-normal);
+    padding: 0;
 }
 
 .modal.active {
@@ -1060,6 +1061,68 @@ button {
 .modal-content video {
     width: 100%;
     border-radius: 8px;
+}
+
+.modal-video-content {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    background: #000;
+    z-index: 2001;
+    border-radius: 0;
+}
+
+.video-embed-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: #000;
+    overflow: hidden;
+}
+
+.video-embed-container iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+.modal-close {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.5);
+    border-radius: 50%;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2002;
+    transition: var(--transition-fast);
+}
+
+.modal-close:hover {
+    background: rgba(0, 0, 0, 0.8);
+}
+
+@media (max-width: 768px) {
+    .modal-video-content {
+        padding: 0;
+    }
+
+    .modal-close {
+        top: 0.5rem;
+        right: 0.5rem;
+        width: 40px;
+        height: 40px;
+    }
 }
 
 .modal-close {
