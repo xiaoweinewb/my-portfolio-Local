@@ -636,7 +636,8 @@ function initMusicHandlers() {
     });
 
     audioElement.addEventListener('ended', () => {
-        nextBtn.click();
+        isPlaying = false;
+        updatePlayIcon();
     });
 
     progressBar.addEventListener('click', (e) => {

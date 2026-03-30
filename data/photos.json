@@ -1,50 +1,56 @@
 [
   {
-    "collection": "山河湖海",
-    "cover": "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600",
+    "collection": "风光",
+    "cover": "assets/photos/landscape_1.jpeg",
     "photos": [
-      {
-        "src": "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200",
-        "thumb": "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600",
-        "title": "山川云海",
-        "meta": "2024年 · 西藏"
-      },
-      {
-        "src": "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=1200",
-        "thumb": "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=600",
-        "title": "晨雾森林",
-        "meta": "2023年 · 云南"
-      },
-      {
-        "src": "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=1200",
-        "thumb": "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=600",
-        "title": "湖光山色",
-        "meta": "2024年 · 新疆"
-      }
+      {"src": "assets/photos/landscape_1.jpeg", "thumb": "assets/photos/landscape_1.jpeg", "title": "风光 1", "meta": ""},
+      {"src": "assets/photos/landscape_2.jpeg", "thumb": "assets/photos/landscape_2.jpeg", "title": "风光 2", "meta": ""},
+      {"src": "assets/photos/landscape_3.jpeg", "thumb": "assets/photos/landscape_3.jpeg", "title": "风光 3", "meta": ""},
+      {"src": "assets/photos/landscape_4.jpeg", "thumb": "assets/photos/landscape_4.jpeg", "title": "风光 4", "meta": ""},
+      {"src": "assets/photos/landscape_5.jpeg", "thumb": "assets/photos/landscape_5.jpeg", "title": "风光 5", "meta": ""},
+      {"src": "assets/photos/landscape_6.jpeg", "thumb": "assets/photos/landscape_6.jpeg", "title": "风光 6", "meta": ""},
+      {"src": "assets/photos/landscape_7.jpeg", "thumb": "assets/photos/landscape_7.jpeg", "title": "风光 7", "meta": ""},
+      {"src": "assets/photos/landscape_8.jpeg", "thumb": "assets/photos/landscape_8.jpeg", "title": "风光 8", "meta": ""},
+      {"src": "assets/photos/landscape_9.jpeg", "thumb": "assets/photos/landscape_9.jpeg", "title": "风光 9", "meta": ""},
+      {"src": "assets/photos/landscape_10.jpeg", "thumb": "assets/photos/landscape_10.jpeg", "title": "风光 10", "meta": ""},
+      {"src": "assets/photos/landscape_11.jpeg", "thumb": "assets/photos/landscape_11.jpeg", "title": "风光 11", "meta": ""},
+      {"src": "assets/photos/landscape_12.jpeg", "thumb": "assets/photos/landscape_12.jpeg", "title": "风光 12", "meta": ""},
+      {"src": "assets/photos/landscape_13.jpeg", "thumb": "assets/photos/landscape_13.jpeg", "title": "风光 13", "meta": ""},
+      {"src": "assets/photos/landscape_14.jpeg", "thumb": "assets/photos/landscape_14.jpeg", "title": "风光 14", "meta": ""},
+      {"src": "assets/photos/landscape_15.jpeg", "thumb": "assets/photos/landscape_15.jpeg", "title": "风光 15", "meta": ""},
+      {"src": "assets/photos/landscape_16.jpeg", "thumb": "assets/photos/landscape_16.jpeg", "title": "风光 16", "meta": ""},
+      {"src": "assets/photos/landscape_17.jpeg", "thumb": "assets/photos/landscape_17.jpeg", "title": "风光 17", "meta": ""}
     ]
   },
   {
-    "collection": "城市角落",
-    "cover": "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=600",
+    "collection": "宠物",
+    "cover": "assets/photos/pets_1.jpeg",
     "photos": [
-      {
-        "src": "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=1200",
-        "thumb": "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=600",
-        "title": "京都小巷",
-        "meta": "2024年 · 日本"
-      }
+      {"src": "assets/photos/pets_1.jpeg", "thumb": "assets/photos/pets_1.jpeg", "title": "宠物 1", "meta": ""},
+      {"src": "assets/photos/pets_2.jpeg", "thumb": "assets/photos/pets_2.jpeg", "title": "宠物 2", "meta": ""},
+      {"src": "assets/photos/pets_3.jpeg", "thumb": "assets/photos/pets_3.jpeg", "title": "宠物 3", "meta": ""},
+      {"src": "assets/photos/pets_4.jpeg", "thumb": "assets/photos/pets_4.jpeg", "title": "宠物 4", "meta": ""},
+      {"src": "assets/photos/pets_5.jpeg", "thumb": "assets/photos/pets_5.jpeg", "title": "宠物 5", "meta": ""},
+      {"src": "assets/photos/pets_6.jpeg", "thumb": "assets/photos/pets_6.jpeg", "title": "宠物 6", "meta": ""},
+      {"src": "assets/photos/pets_7.jpeg", "thumb": "assets/photos/pets_7.jpeg", "title": "宠物 7", "meta": ""},
+      {"src": "assets/photos/pets_8.jpeg", "thumb": "assets/photos/pets_8.jpeg", "title": "宠物 8", "meta": ""},
+      {"src": "assets/photos/pets_9.jpeg", "thumb": "assets/photos/pets_9.jpeg", "title": "宠物 9", "meta": ""},
+      {"src": "assets/photos/pets_10.jpeg", "thumb": "assets/photos/pets_10.jpeg", "title": "宠物 10", "meta": ""},
+      {"src": "assets/photos/pets_11.jpeg", "thumb": "assets/photos/pets_11.jpeg", "title": "宠物 11", "meta": ""}
     ]
   },
   {
-    "collection": "星空夜话",
-    "cover": "https://images.unsplash.com/photo-1519681393784-d120267933ba?w=600",
+    "collection": "人像",
+    "cover": "assets/photos/portrait_1.jpeg",
     "photos": [
-      {
-        "src": "https://images.unsplash.com/photo-1519681393784-d120267933ba?w=1200",
-        "thumb": "https://images.unsplash.com/photo-1519681393784-d120267933ba?w=600",
-        "title": "星空下的思考",
-        "meta": "2023年 · 青海"
-      }
+      {"src": "assets/photos/portrait_1.jpeg", "thumb": "assets/photos/portrait_1.jpeg", "title": "人像 1", "meta": ""},
+      {"src": "assets/photos/portrait_2.jpeg", "thumb": "assets/photos/portrait_2.jpeg", "title": "人像 2", "meta": ""},
+      {"src": "assets/photos/portrait_3.jpeg", "thumb": "assets/photos/portrait_3.jpeg", "title": "人像 3", "meta": ""},
+      {"src": "assets/photos/portrait_4.jpeg", "thumb": "assets/photos/portrait_4.jpeg", "title": "人像 4", "meta": ""},
+      {"src": "assets/photos/portrait_5.jpeg", "thumb": "assets/photos/portrait_5.jpeg", "title": "人像 5", "meta": ""},
+      {"src": "assets/photos/portrait_6.jpeg", "thumb": "assets/photos/portrait_6.jpeg", "title": "人像 6", "meta": ""},
+      {"src": "assets/photos/portrait_7.jpeg", "thumb": "assets/photos/portrait_7.jpeg", "title": "人像 7", "meta": ""},
+      {"src": "assets/photos/portrait_8.jpeg", "thumb": "assets/photos/portrait_8.jpeg", "title": "人像 8", "meta": ""}
     ]
   }
 ]
