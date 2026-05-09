@@ -36,7 +36,20 @@
 
     <!-- Hero Section -->
     <section id="hero" class="hero">
-        <div class="hero-content" id="heroContent"></div>
+        <div class="hero-content" id="heroContent">
+            <p class="hero-subtitle">记录 · 思考 · 探索</p>
+            <h1 class="hero-title">踏遍世界<br>寻找另一半自己</h1>
+            <p class="hero-description">who u are is what u do</p>
+            <div class="hero-tags">
+                <a href="#photos" class="hero-tag">摄影</a>
+                <a href="#videos" class="hero-tag">视频</a>
+                <a href="#music" class="hero-tag">音乐</a>
+                <a href="#writings" class="hero-tag">文字</a>
+            </div>
+            <div class="hero-cta">
+                <a href="#photos" class="btn btn-primary">浏览作品</a>
+            </div>
+        </div>
         <a href="#photos" class="scroll-indicator">
             <span class="scroll-text">向下滚动</span>
             <svg class="scroll-arrow" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
@@ -53,19 +66,7 @@
                 <h2 class="section-title">摄影</h2>
                 <p class="section-desc">我在这个世界的某些时刻</p>
             </div>
-            <!-- Collection View (default) -->
-            <div class="collection-grid" id="collectionGrid"></div>
-            <!-- Individual Photo View (when collection is opened) -->
-            <div class="photo-view" id="photoView" style="display: none;">
-                <button class="back-btn" id="backToCollections">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M19 12H5M12 19l-7-7 7-7"/>
-                    </svg>
-                    返回
-                </button>
-                <h3 class="photo-view-title" id="photoViewTitle"></h3>
-                <div class="photo-grid" id="photoGrid"></div>
-            </div>
+            <div class="photo-grid" id="photoGrid"></div>
         </div>
     </section>
 
@@ -93,7 +94,7 @@
             <!-- Audio Player -->
             <div class="audio-player" id="audioPlayer">
                 <div class="player-track-info">
-                    <img src="assets/music/cover_default.jpg" alt="" class="player-cover" id="playerCover">
+                    <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" class="player-cover" id="playerCover">
                     <div class="player-text">
                         <h4 id="playerTitle">想听那首呢</h4>
                         <p id="playerArtist">阿伟</p>
@@ -143,6 +144,7 @@
                 <p class="section-desc">随想、感悟、生活思考</p>
             </div>
             <div class="writings-list" id="writingsList"></div>
+            <button class="load-more-btn" id="loadMoreWritings" style="display: none;">查看更多 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
         </div>
     </section>
 
@@ -181,9 +183,7 @@
                     <path d="M18 6L6 18M6 6l12 12"/>
                 </svg>
             </button>
-            <div class="video-embed-container" id="videoEmbedContainer">
-                <iframe id="bilibiliIframe" frameborder="0" allowfullscreen></iframe>
-            </div>
+            <div class="video-embed-container" id="videoEmbedContainer"></div>
         </div>
     </div>
 

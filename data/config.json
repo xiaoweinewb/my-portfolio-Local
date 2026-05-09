@@ -1,0 +1,7 @@
+{
+  "photos": "ShowData/Photos",
+  "videos": "ShowData/Videos",
+  "music": "ShowData/Musics",
+  "writings": "ShowData/Writes",
+  "defaultCovers": "ShowData/Covers"
+}

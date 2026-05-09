@@ -1,4 +1,9 @@
 // ==================== Starfield (流星背景) ====================
+let lastTs = 0;
+let rafId = null;
+let isPageVisible = true;
+let shootingStars = [];
+
 function createStarfield() {
     const canvas = document.getElementById('starfield');
     if (!canvas) return;
@@ -41,7 +46,6 @@ function createStarfield() {
         });
     }
 
-    const shootingStars = [];
     const SHOOTING_STAR_INTERVAL = 30_000;
 
     function spawnShootingStar(count = 1) {
@@ -119,10 +123,8 @@ function createStarfield() {
         ctx.restore();
     }
 
-    let lastTs = 0;
-
     function draw(ts) {
-        const dt = lastTs ? Math.min((ts - lastTs) / 1000, 0.04) : 0.016;
+        const dt = lastTs ? Math.min((ts - lastTs) / 1000, 0.1) : 0.016;
         lastTs = ts;
 
         ctx.clearRect(0, 0, width, height);
@@ -151,19 +153,33 @@ function createStarfield() {
         drawShootingStars();
     }
 
+    let tickActive = true;
+
     function tick(ts) {
-        draw(ts);
-        requestAnimationFrame(tick);
+        if (!tickActive) return;
+
+        if (!isPageVisible) {
+            return;
+        }
+
+        if (!document.hidden) {
+            draw(ts);
+        }
+        rafId = requestAnimationFrame(tick);
     }
 
     window.addEventListener('resize', resize);
     resize();
 
+    let shootingTimerId = null;
+
     function scheduleNextShootingStar() {
         const delay = random(15000, 30000);
-        setTimeout(() => {
-            const burst = Math.random() < 0.28 ? 2 : 1;
-            spawnShootingStar(burst);
+        shootingTimerId = setTimeout(() => {
+            if (isPageVisible && !document.hidden) {
+                const burst = Math.random() < 0.28 ? 2 : 1;
+                spawnShootingStar(burst);
+            }
             scheduleNextShootingStar();
         }, delay);
     }
@@ -173,115 +189,254 @@ function createStarfield() {
         scheduleNextShootingStar();
     }, random(1200, 4000));
 
-    tick();
+    // Handle visibility change - pause/resume animations
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            isPageVisible = false;
+            if (rafId) cancelAnimationFrame(rafId);
+            rafId = null;
+        } else {
+            isPageVisible = true;
+            lastTs = 0;
+            shootingStars.length = 0;
+            rafId = requestAnimationFrame(tick);
+        }
+    });
+
+    rafId = requestAnimationFrame(tick);
+}
+
+// ==================== Config & Data Paths ====================
+let config = null;
+let defaultCoverImages = [];
+const getDefaultCover = () => {
+    if (defaultCoverImages.length === 0) return 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+    return defaultCoverImages[Math.floor(Math.random() * defaultCoverImages.length)];
+};
+
+async function loadDefaultCovers() {
+    if (!config?.defaultCovers) return;
+    try {
+        const res = await fetch(config.defaultCovers);
+        const html = await res.text();
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(html, 'text/html');
+        const links = doc.querySelectorAll('a');
+        defaultCoverImages = [];
+        links.forEach(link => {
+            const href = link.getAttribute('href');
+            if (href && /\.(jpg|jpeg|png|gif|webp)$/i.test(href)) {
+                const fullPath = href.startsWith('http') ? href : `${config.defaultCovers}/${href}`.replace(/\/+/g, '/');
+                defaultCoverImages.push(fullPath);
+            }
+        });
+    } catch (e) {
+        console.error('Error loading default covers:', e);
+    }
+}
+
+// ==================== Config Loading ====================
+async function loadConfig() {
+    try {
+        const res = await fetch('data/config.json');
+        if (res.ok) {
+            config = await res.json();
+        }
+    } catch (e) {
+        console.error('Error loading config:', e);
+    }
 }
 
 // ==================== JSON Data Loading ====================
 async function loadData(type) {
+    if (!config || !config[type]) return [];
+
+    const dirPath = config[type];
+
     try {
-        const res = await fetch(`data/${type}.json`);
-        if (!res.ok) throw new Error(`Failed to load ${type}.json`);
-        return await res.json();
+        if (type === 'photos') {
+            const res = await fetch(dirPath);
+            const html = await res.text();
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            const links = doc.querySelectorAll('a');
+            const photos = [];
+
+            links.forEach(link => {
+                const href = link.getAttribute('href');
+                if (href && /\.(jpg|jpeg|png|gif|webp)$/i.test(href)) {
+                    const fullSrc = href.startsWith('http') ? href : `${dirPath}/${href}`.replace(/\/+/g, '/');
+                    const filename = decodeURIComponent(href.split('/').pop());
+                    photos.push({
+                        src: fullSrc,
+                        thumb: fullSrc,
+                        title: filename.replace(/\.[^.]+$/, ''),
+                        meta: ''
+                    });
+                }
+            });
+
+            return photos;
+        }
+
+        if (type === 'videos') {
+            const res = await fetch(dirPath);
+            const html = await res.text();
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            const links = doc.querySelectorAll('a');
+            const videos = [];
+
+            links.forEach(link => {
+                const href = link.getAttribute('href');
+                if (href && /\.(mp4|webm|ogg)$/i.test(href)) {
+                    const fullSrc = href.startsWith('http') ? href : `${dirPath}/${href}`.replace(/\/+/g, '/');
+                    const filename = decodeURIComponent(href.split('/').pop());
+                    const title = filename.replace(/\.[^.]+$/, '');
+                    const posterPath = `${dirPath}/cover_${title}.jpg`;
+                    videos.push({
+                        src: fullSrc,
+                        poster: posterPath,
+                        posterPath: posterPath,
+                        title: title,
+                        meta: ''
+                    });
+                }
+            });
+
+            return videos;
+        }
+
+        if (type === 'music') {
+            const res = await fetch(dirPath);
+            const html = await res.text();
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            const links = doc.querySelectorAll('a');
+            const music = [];
+
+            links.forEach(link => {
+                const href = link.getAttribute('href');
+                if (href && /\.(mp3|m4a|aac|ogg|wav)$/i.test(href)) {
+                    const fullSrc = href.startsWith('http') ? href : `${dirPath}/${href}`.replace(/\/+/g, '/');
+                    const filename = decodeURIComponent(href.split('/').pop());
+                    const title = filename.replace(/\.[^.]+$/, '');
+                    const coverPath = `${dirPath}/cover_${title}.jpg`;
+                    music.push({
+                        src: fullSrc,
+                        cover: coverPath,
+                        coverPath: coverPath,
+                        title: title,
+                        meta: '翻唱'
+                    });
+                }
+            });
+
+            return music;
+        }
+
+        if (type === 'writings') {
+            const res = await fetch(dirPath);
+            const html = await res.text();
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            const links = doc.querySelectorAll('a');
+            const writings = [];
+
+            links.forEach(link => {
+                const href = link.getAttribute('href');
+                if (href && /\.md$/i.test(href)) {
+                    const fullMd = href.startsWith('http') ? href : `${dirPath}/${href}`.replace(/\/+/g, '/');
+                    const filename = decodeURIComponent(href.split('/').pop());
+                    const title = filename.replace(/\.[^.]+$/, '').replace(/-/g, ' ');
+                    const imagePath = `${dirPath}/cover_${title}.jpg`;
+                    writings.push({
+                        image: imagePath,
+                        imagePath: imagePath,
+                        date: '',
+                        title: title,
+                        excerpt: '',
+                        md: fullMd
+                    });
+                }
+            });
+
+            return writings;
+        }
+
     } catch (e) {
         console.error(`Error loading ${type}:`, e);
-        return [];
     }
+
+    return [];
 }
 
 // ==================== Hero Section ====================
 function renderHero(siteData) {
     const container = document.getElementById('heroContent');
-    if (!container || !siteData.hero) return;
+    if (!container) return;
 
-    const hero = siteData.hero;
-    const sectionLinks = {
-        '摄影': '#photos',
-        '视频': '#videos',
-        '音乐': '#music',
-        '文字': '#writings'
-    };
-    const tagsHtml = (hero.tags || []).map(tag => {
-        const link = sectionLinks[tag] || '#';
-        return `<a href="${link}" class="hero-tag">${tag}</a>`;
-    }).join('');
-
-    container.innerHTML = `
-        <p class="hero-subtitle">${hero.subtitle}</p>
-        <h1 class="hero-title">${hero.title}</h1>
-        <p class="hero-description">${hero.description}</p>
-        <div class="hero-tags">${tagsHtml}</div>
-        <div class="hero-cta">
-            <a href="${hero.ctaPrimary.link}" class="btn btn-primary">${hero.ctaPrimary.text}</a>
-        </div>
-    `;
+    // Keep HTML content, skip JS rendering
+    return;
 }
 
 // ==================== Render Functions ====================
-function renderCollections(collections) {
-    const container = document.getElementById('collectionGrid');
+const PREVIEW_COUNT = 3;
+
+let allPhotos = [];
+let allVideos = [];
+let allMusic = [];
+let allWritings = [];
+let expandedSections = { photos: false, videos: false, music: false, writings: false };
+
+function renderPhotos(photos) {
+    const container = document.getElementById('photoGrid');
+    const section = document.getElementById('photos');
+    const loadMoreBtn = document.getElementById('loadMorePhotos');
     if (!container) return;
 
-    container.innerHTML = collections.map((col, index) => `
-        <div class="collection-card fade-in" data-index="${index}">
-            <div class="collection-cover">
-                <img src="${col.cover}" alt="${col.collection}">
-                <div class="collection-overlay">
-                    <span class="collection-count">${col.photos.length} 张</span>
-                </div>
-            </div>
-            <h3 class="collection-title">${col.collection}</h3>
-        </div>
-    `).join('');
+    if (!photos || photos.length === 0) {
+        section.style.display = 'none';
+        return;
+    }
 
-    observeFadeElements(container.querySelectorAll('.collection-card'));
-}
+    const toShow = photos.slice(0, PREVIEW_COUNT);
 
-function openCollection(index) {
-    const collections = photoCollections;
-    if (!collections || !collections[index]) return;
-
-    const col = collections[index];
-    document.getElementById('collectionGrid').style.display = 'none';
-    document.getElementById('photoView').style.display = 'block';
-    document.getElementById('photoViewTitle').textContent = col.collection;
-
-    const container = document.getElementById('photoGrid');
-    container.innerHTML = col.photos.map((photo, i) => `
+    container.innerHTML = toShow.map((photo, i) => `
         <div class="photo-card fade-in" data-src="${photo.src}" data-index="${i}">
             <div class="photo-wrapper">
                 <img src="${photo.thumb || photo.src}" alt="${photo.title}">
-                <div class="photo-overlay">
-                    <h3>${photo.title}</h3>
-                    <p>${photo.meta}</p>
-                </div>
             </div>
         </div>
     `).join('');
 
     photoSources.length = 0;
-    col.photos.forEach(p => photoSources.push(p.src));
+    photos.forEach(p => photoSources.push(p.src));
+
+    if (loadMoreBtn) {
+        loadMoreBtn.style.display = 'none';
+    }
 
     observeFadeElements(container.querySelectorAll('.photo-card'));
 }
 
-function closeCollection() {
-    document.getElementById('photoView').style.display = 'none';
-    document.getElementById('collectionGrid').style.display = 'grid';
-    document.getElementById('photoGrid').innerHTML = '';
-}
-
-function renderPhotos(collections) {
-    // Photos are now rendered as part of collections
-}
-
 function renderVideos(videos) {
     const container = document.getElementById('videoGrid');
+    const section = document.getElementById('videos');
+    const loadMoreBtn = document.getElementById('loadMoreVideos');
     if (!container) return;
 
-    container.innerHTML = videos.map((video, index) => `
-        <div class="video-card fade-in" data-bvid="${video.bvid}" data-index="${index}">
+    if (!videos || videos.length === 0) {
+        section.style.display = 'none';
+        return;
+    }
+
+    const toShow = videos.slice(0, PREVIEW_COUNT);
+
+    container.innerHTML = toShow.map((video, i) => `
+        <div class="video-card fade-in" data-src="${video.src}" data-index="${i}">
             <div class="video-thumbnail">
-                <img src="${video.poster}" alt="${video.title}">
+                <img src="${video.poster}" alt="${video.title}" onerror="this.src='${getDefaultCover()}'">
                 <div class="play-button">
                     <svg width="48" height="48" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M8 5v14l11-7z"/>
@@ -295,17 +450,31 @@ function renderVideos(videos) {
         </div>
     `).join('');
 
+    if (loadMoreBtn) {
+        loadMoreBtn.style.display = 'none';
+    }
+
     observeFadeElements(container.querySelectorAll('.video-card'));
 }
 
 function renderMusic(music) {
     const container = document.getElementById('musicGrid');
+    const section = document.getElementById('music');
+    const audioPlayer = document.getElementById('audioPlayer');
+    const loadMoreBtn = document.getElementById('loadMoreMusic');
     if (!container) return;
 
-    container.innerHTML = music.map((track, index) => `
-        <div class="music-card fade-in" data-src="${track.src}" data-index="${index}">
+    if (!music || music.length === 0) {
+        section.style.display = 'none';
+        return;
+    }
+
+    const toShow = music.slice(0, PREVIEW_COUNT);
+
+    container.innerHTML = toShow.map((track, i) => `
+        <div class="music-card fade-in" data-src="${track.src}" data-index="${i}">
             <div class="music-cover">
-                <img src="${track.cover}" alt="${track.title}">
+                <img src="${track.cover}" alt="${track.title}" onerror="this.src='${getDefaultCover()}'">
                 <div class="music-play">
                     <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M8 5v14l11-7z"/>
@@ -319,21 +488,33 @@ function renderMusic(music) {
         </div>
     `).join('');
 
+    if (loadMoreBtn) {
+        loadMoreBtn.style.display = 'none';
+    }
+
     observeFadeElements(container.querySelectorAll('.music-card'));
 }
 
 function renderWritings(writings) {
     const container = document.getElementById('writingsList');
+    const section = document.getElementById('writings');
+    const loadMoreBtn = document.getElementById('loadMoreWritings');
     if (!container) return;
 
-    // Store writings data globally for later use
+    if (!writings || writings.length === 0) {
+        section.style.display = 'none';
+        return;
+    }
+
+    const toShow = writings.slice(0, PREVIEW_COUNT);
+
     writingsData.length = 0;
     writings.forEach(w => writingsData.push(w));
 
-    container.innerHTML = writings.map((writing, index) => `
-        <article class="writing-card fade-in" data-index="${index}" data-md="${writing.md || ''}">
+    container.innerHTML = toShow.map((writing, i) => `
+        <article class="writing-card fade-in" data-index="${i}" data-md="${writing.md || ''}">
             <div class="writing-image">
-                <img src="${writing.image}" alt="${writing.title}">
+                <img src="${writing.image}" alt="${writing.title}" onerror="this.src='${getDefaultCover()}'">
             </div>
             <div class="writing-content">
                 <span class="writing-date">${writing.date}</span>
@@ -344,7 +525,107 @@ function renderWritings(writings) {
         </article>
     `).join('');
 
+    if (loadMoreBtn) {
+        loadMoreBtn.style.display = 'none';
+    }
+
     observeFadeElements(container.querySelectorAll('.writing-card'));
+}
+
+function expandPhotos() {
+    if (expandedSections.photos) return;
+    expandedSections.photos = true;
+    const container = document.getElementById('photoGrid');
+    container.style.overflowX = 'auto';
+    container.innerHTML = allPhotos.map((photo, i) => `
+        <div class="photo-card fade-in" data-src="${photo.src}" data-index="${i}">
+            <div class="photo-wrapper">
+                <img src="${photo.thumb || photo.src}" alt="${photo.title}">
+            </div>
+        </div>
+    `).join('');
+    observeFadeElements(container.querySelectorAll('.photo-card'));
+}
+
+function expandVideos() {
+    if (expandedSections.videos) return;
+    expandedSections.videos = true;
+    const container = document.getElementById('videoGrid');
+    container.style.overflowX = 'auto';
+    container.innerHTML = allVideos.map((video, i) => `
+        <div class="video-card fade-in" data-src="${video.src}" data-index="${i}">
+            <div class="video-thumbnail">
+                <img src="${video.poster}" alt="${video.title}" onerror="this.src='${getDefaultCover()}'">
+                <div class="play-button">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M8 5v14l11-7z"/>
+                    </svg>
+                </div>
+            </div>
+            <div class="video-info">
+                <h3>${video.title}</h3>
+                <p>${video.meta}</p>
+            </div>
+        </div>
+    `).join('');
+    observeFadeElements(container.querySelectorAll('.video-card'));
+}
+
+function expandMusic() {
+    if (expandedSections.music) return;
+    expandedSections.music = true;
+    const container = document.getElementById('musicGrid');
+    container.style.overflowX = 'auto';
+    container.innerHTML = allMusic.map((track, i) => `
+        <div class="music-card fade-in" data-src="${track.src}" data-index="${i}">
+            <div class="music-cover">
+                <img src="${track.cover}" alt="${track.title}" onerror="this.src='${getDefaultCover()}'">
+                <div class="music-play">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M8 5v14l11-7z"/>
+                    </svg>
+                </div>
+            </div>
+            <div class="music-info">
+                <h3>${track.title}</h3>
+                <p>${track.meta}</p>
+            </div>
+        </div>
+    `).join('');
+    observeFadeElements(container.querySelectorAll('.music-card'));
+}
+
+function expandWritings() {
+    if (expandedSections.writings) return;
+    expandedSections.writings = true;
+    const container = document.getElementById('writingsList');
+    container.style.overflowY = 'auto';
+    container.innerHTML = allWritings.map((writing, i) => `
+        <article class="writing-card fade-in" data-index="${i}" data-md="${writing.md || ''}">
+            <div class="writing-image">
+                <img src="${writing.image}" alt="${writing.title}" onerror="this.src='${getDefaultCover()}'">
+            </div>
+            <div class="writing-content">
+                <span class="writing-date">${writing.date}</span>
+                <h3>${writing.title}</h3>
+                <p>${writing.excerpt}</p>
+                <span class="reading-link">继续阅读</span>
+            </div>
+        </article>
+    `).join('');
+    observeFadeElements(container.querySelectorAll('.writing-card'));
+}
+
+function initSectionHoverHandlers() {
+    const photosSection = document.getElementById('photos');
+    const videosSection = document.getElementById('videos');
+    const musicSection = document.getElementById('music');
+    const writingsSection = document.getElementById('writings');
+
+    photosSection.addEventListener('mouseenter', expandPhotos);
+    videosSection.addEventListener('mouseenter', expandVideos);
+    musicSection.addEventListener('mouseenter', expandMusic);
+    writingsSection.addEventListener('mouseenter', expandWritings);
 }
 
 // ==================== Intersection Observer for Fade-in ====================
@@ -354,6 +635,7 @@ const observerOptions = {
 };
 
 const observer = new IntersectionObserver((entries) => {
+    if (document.hidden) return;
     entries.forEach((entry, index) => {
         if (entry.isIntersecting) {
             setTimeout(() => {
@@ -376,7 +658,7 @@ let currentPhotoIndex = 0;
 let currentTrackIndex = -1;
 let isPlaying = false;
 const photoSources = [];
-let photoCollections = [];
+const writingsData = [];
 
 // ==================== DOM Elements ====================
 const navbar = document.querySelector('.navbar');
@@ -393,7 +675,7 @@ const lightboxNext = document.querySelector('.lightbox-next');
 
 // Video Modal
 const videoModal = document.getElementById('videoModal');
-const bilibiliIframe = document.getElementById('bilibiliIframe');
+const videoEmbedContainer = document.getElementById('videoEmbedContainer');
 const modalClose = document.querySelector('.modal-close');
 
 // Writing Modal
@@ -418,7 +700,6 @@ const playerTitle = document.getElementById('playerTitle');
 const playerArtist = document.getElementById('playerArtist');
 
 const tracks = [];
-const writingsData = [];
 
 // ==================== Navbar ====================
 window.addEventListener('scroll', () => {
@@ -505,34 +786,33 @@ function initLightboxHandlers() {
     });
 }
 
-// ==================== Collection Handlers ====================
-function initCollectionHandlers() {
-    const collectionGrid = document.getElementById('collectionGrid');
-    const photoView = document.getElementById('photoView');
-    const backBtn = document.getElementById('backToCollections');
-
-    collectionGrid.addEventListener('click', (e) => {
-        const card = e.target.closest('.collection-card');
-        if (card) {
-            const index = parseInt(card.dataset.index);
-            openCollection(index);
-        }
-    });
-
-    backBtn.addEventListener('click', closeCollection);
-}
+// ==================== Load More Handlers (Removed - using horizontal scroll) ====================
 
 // ==================== Video Modal ====================
-function openVideoModal(bvid) {
-    const embedUrl = `https://player.bilibili.com/player.html?bvid=${bvid}&autoplay=0&danmaku=0&highQuality=1`;
-    bilibiliIframe.src = embedUrl;
+function openVideoModal(src, poster) {
+    videoEmbedContainer.innerHTML = '';
+
+    const video = document.createElement('video');
+    video.src = src;
+    video.poster = poster;
+    video.controls = true;
+    video.autoplay = true;
+    video.style.width = '100%';
+    video.style.height = '100%';
+    video.style.objectFit = 'contain';
+
+    videoEmbedContainer.appendChild(video);
     videoModal.classList.add('active');
     document.body.style.overflow = 'hidden';
 }
 
 function closeVideoModal() {
     videoModal.classList.remove('active');
-    bilibiliIframe.src = '';
+    const video = videoEmbedContainer.querySelector('video');
+    if (video) {
+        video.pause();
+        video.src = '';
+    }
     document.body.style.overflow = '';
 }
 
@@ -540,7 +820,8 @@ function initVideoHandlers() {
     document.addEventListener('click', (e) => {
         const card = e.target.closest('.video-card');
         if (card) {
-            openVideoModal(card.dataset.bvid);
+            const poster = card.querySelector('img').src;
+            openVideoModal(card.dataset.src, poster);
         }
     });
 
@@ -568,6 +849,9 @@ function playTrack(index) {
 
     audioElement.src = track.src;
     playerCover.src = track.cover;
+    playerCover.onerror = function() {
+        this.src = getDefaultCover();
+    };
     playerTitle.textContent = track.title;
     playerArtist.textContent = track.artist;
 
@@ -688,23 +972,18 @@ async function openWritingModal(index) {
 
     writingModal.classList.add('active');
     document.body.style.overflow = 'hidden';
-    console.log('Modal opened for:', writing.title);
 
-    // Scroll to top of modal
     const modalBody = document.getElementById('writingModalBody');
     if (modalBody) modalBody.scrollTop = 0;
 
-    // Load MD file if exists
     if (writing.md) {
         try {
             const res = await fetch(writing.md);
             if (res.ok) {
                 const mdContent = await res.text();
-                // Parse markdown using marked.js if available
                 if (typeof marked !== 'undefined') {
                     writingModalArticle.innerHTML = marked.parse(mdContent);
                 } else {
-                    // Fallback: show plain text
                     writingModalArticle.innerHTML = '<pre>' + mdContent + '</pre>';
                 }
             } else {
@@ -725,14 +1004,12 @@ function closeWritingModal() {
 }
 
 function initWritingHandlers() {
-    // Use event delegation on the writings container
     const writingsList = document.getElementById('writingsList');
     if (writingsList) {
         writingsList.addEventListener('click', (e) => {
             const card = e.target.closest('.writing-card');
             if (card) {
                 const index = parseInt(card.dataset.index);
-                console.log('Writing card clicked, index:', index);
                 openWritingModal(index);
             }
         });
@@ -752,23 +1029,49 @@ function initWritingHandlers() {
     });
 }
 
-// ==================== Initialize ====================
-async function init() {
-    // Load all data from JSON
-    const [site, photos, videos, music, writings] = await Promise.all([
-        loadData('site'),
+// ==================== Init ====================
+let isInitialized = false;
+
+function init() {
+    if (isInitialized) return;
+    isInitialized = true;
+
+    // Load config first
+    loadConfig().then(async () => {
+        // Load default cover images
+        await loadDefaultCovers();
+
+    // Set initial player cover from config
+    playerCover.src = getDefaultCover();
+
+    // Load site data
+    let site = {};
+    try {
+        const res = await fetch('data/site.json');
+        if (res.ok) site = await res.json();
+    } catch (e) {
+        console.error('Error loading site:', e);
+    }
+
+    // Load all data
+    const [photos, videos, music, writings] = await Promise.all([
         loadData('photos'),
         loadData('videos'),
         loadData('music'),
         loadData('writings')
     ]);
 
+    // Store globally
+    allPhotos = photos;
+    allVideos = videos;
+    allMusic = music;
+    allWritings = writings;
+
     // Render site-wide content
     renderHero(site);
 
-    // Render content
-    photoCollections = photos;
-    renderCollections(photos);
+    // Render content (first 3 only initially)
+    renderPhotos(photos);
     renderVideos(videos);
     renderMusic(music);
     renderWritings(writings);
@@ -785,16 +1088,16 @@ async function init() {
 
     // Initialize all handlers
     initLightboxHandlers();
-    initCollectionHandlers();
     initVideoHandlers();
     initMusicHandlers();
     initWritingHandlers();
+    initSectionHoverHandlers();
 
     // Start starfield animation
     createStarfield();
 
-    // Mark body as loaded
     document.body.classList.add('loaded');
+    });
 }
 
 document.addEventListener('DOMContentLoaded', init);

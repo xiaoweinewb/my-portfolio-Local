@@ -323,21 +323,22 @@ button {
 
 /* ==================== Photo Grid ==================== */
 .photo-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    display: flex;
     gap: 1.5rem;
+    overflow: hidden;
+    padding: 0 1rem;
 }
 
 .photo-card {
     position: relative;
-    overflow: hidden;
+    flex: 0 0 300px;
+    height: 400px;
     border-radius: 12px;
     cursor: pointer;
     background: transparent;
     border: 1px solid rgba(255, 255, 255, 0.1);
+    overflow: hidden;
 }
-
-.photo-card:nth-child(1) { grid-row: span 2; }
 
 .photo-wrapper {
     position: relative;
@@ -355,38 +356,12 @@ button {
     transform: scale(1.05);
 }
 
-.photo-overlay {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 50%);
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    padding: 1.5rem;
-    opacity: 0;
-    transition: var(--transition-normal);
-}
-
-.photo-card:hover .photo-overlay {
-    opacity: 1;
-}
-
-.photo-overlay h3 {
-    font-family: var(--font-display);
-    font-size: 1.25rem;
-    margin-bottom: 0.25rem;
-}
-
-.photo-overlay p {
-    font-size: 0.875rem;
-    color: var(--color-text-secondary);
-}
-
 /* ==================== Collection Grid ==================== */
 .collection-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    display: flex;
     gap: 1.5rem;
+    overflow-x: hidden;
+    padding-bottom: 1rem;
 }
 
 .collection-card {
@@ -484,12 +459,14 @@ button {
 
 /* ==================== Video Grid ==================== */
 .video-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    display: flex;
     gap: 2rem;
+    overflow: hidden;
+    padding: 0 1rem;
 }
 
 .video-card {
+    flex: 0 0 320px;
     background: transparent;
     border-radius: 12px;
     overflow: hidden;
@@ -563,13 +540,15 @@ button {
 
 /* ==================== Music Grid ==================== */
 .music-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    display: flex;
     gap: 2rem;
+    overflow: hidden;
+    padding: 0 1rem;
     margin-bottom: 3rem;
 }
 
 .music-card {
+    flex: 0 0 200px;
     background: transparent;
     border-radius: 12px;
     padding: 1.5rem;
@@ -763,13 +742,30 @@ button {
     border-radius: 50%;
 }
 
-/* ==================== Writings ==================== */
+/* ==================== Writings (Vertical Scroll) ==================== */
 .writings-list {
     display: flex;
     flex-direction: column;
     gap: 2rem;
     max-width: 800px;
     margin: 0 auto;
+    max-height: 600px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(232, 197, 71, 0.3) transparent;
+}
+
+.writings-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.writings-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.writings-list::-webkit-scrollbar-thumb {
+    background: rgba(232, 197, 71, 0.3);
+    border-radius: 3px;
 }
 
 .writing-card {
@@ -965,6 +961,37 @@ button {
     background: var(--color-accent);
     color: var(--color-bg);
     transform: translateY(-2px);
+}
+
+.load-more-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: 2.5rem auto 0;
+    padding: 1rem 2rem;
+    background: rgba(232, 197, 71, 0.1);
+    border: 1px solid rgba(232, 197, 71, 0.3);
+    border-radius: 8px;
+    color: var(--color-accent);
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: var(--transition-normal);
+    min-width: 180px;
+}
+
+.load-more-btn:hover {
+    background: rgba(232, 197, 71, 0.2);
+    border-color: var(--color-accent);
+    transform: translateY(-2px);
+}
+
+.load-more-btn svg {
+    transition: transform var(--transition-normal);
+}
+
+.load-more-btn.expanded svg {
+    transform: rotate(180deg);
 }
 
 /* ==================== Footer ==================== */
@@ -1180,20 +1207,21 @@ button {
 
 /* ==================== Responsive ==================== */
 @media (max-width: 1024px) {
-    .photo-grid {
-        grid-template-columns: repeat(2, 1fr);
+    .photo-card {
+        flex: 0 0 260px;
+        height: 340px;
     }
 
-    .photo-card:nth-child(1) {
-        grid-row: span 1;
+    .video-card {
+        flex: 0 0 280px;
     }
 
-    .video-grid {
-        grid-template-columns: repeat(2, 1fr);
+    .music-card {
+        flex: 0 0 180px;
     }
 
-    .music-grid {
-        grid-template-columns: repeat(2, 1fr);
+    .writing-card {
+        flex: 0 0 280px;
     }
 
     .about-wrapper {
@@ -1261,19 +1289,21 @@ button {
         padding: 4rem 0;
     }
 
-    .photo-grid,
-    .video-grid,
-    .music-grid {
-        grid-template-columns: 1fr;
+    .photo-card {
+        flex: 0 0 240px;
+        height: 320px;
+    }
+
+    .video-card {
+        flex: 0 0 260px;
+    }
+
+    .music-card {
+        flex: 0 0 160px;
     }
 
     .writing-card {
-        flex-direction: column;
-    }
-
-    .writing-image {
-        width: 100%;
-        height: 200px;
+        flex: 0 0 260px;
     }
 
     .audio-player {
@@ -1655,5 +1685,125 @@ button {
     .social-modal-qrcode {
         width: 180px;
         height: 180px;
+    }
+}
+
+/* ==================== Settings Modal ==================== */
+.settings-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    align-items: center;
+    justify-content: center;
+}
+
+.settings-modal.active {
+    display: flex;
+}
+
+.settings-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(4px);
+}
+
+.settings-modal-content {
+    position: relative;
+    background: var(--color-card);
+    border-radius: 16px;
+    padding: 32px;
+    max-width: 480px;
+    width: 90%;
+    max-height: 85vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+}
+
+.settings-modal-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: background var(--transition-fast);
+}
+
+.settings-modal-close:hover {
+    background: var(--color-border);
+}
+
+.settings-modal-title {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    margin-bottom: 8px;
+}
+
+.settings-modal-desc {
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
+    margin-bottom: 24px;
+}
+
+.settings-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.settings-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.settings-field label {
+    font-size: 0.875rem;
+    color: var(--color-text-secondary);
+}
+
+.settings-field input {
+    padding: 12px 16px;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    color: var(--color-text);
+    font-size: 0.9375rem;
+    transition: border-color var(--transition-fast);
+}
+
+.settings-field input:focus {
+    outline: none;
+    border-color: var(--color-accent);
+}
+
+.settings-field input::placeholder {
+    color: var(--color-text-secondary);
+    opacity: 0.5;
+}
+
+.settings-save-btn {
+    margin-top: 8px;
+    padding: 14px 24px;
+    background: var(--color-accent);
+    color: var(--color-bg);
+    font-size: 1rem;
+    font-weight: 500;
+    border-radius: 8px;
+    transition: opacity var(--transition-fast);
+}
+
+.settings-save-btn:hover {
+    opacity: 0.9;
+}
+
+@media (max-width: 480px) {
+    .settings-modal-content {
+        padding: 24px;
     }
 }
